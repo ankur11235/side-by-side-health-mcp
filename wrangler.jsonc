@@ -1,0 +1,15 @@
+{
+  // Cloudflare Workers settings. No database, storage or queue is attached:
+  // that absence is the point of the project.
+  "name": "side-by-side-health-mcp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  // Logs are off so that nothing about your requests is recorded.
+  "observability": { "enabled": false },
+  "vars": {
+    // Your time zone, so "today" means your today. Not a secret.
+    "TIMEZONE": "UTC"
+  }
+  // The four secrets (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ALLOWED_EMAIL,
+  // SEAL_KEY) are NOT written here. See README: "Step 3".
+}

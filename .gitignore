@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.local.json
+*.pem
+*.key
+# health exports must never be committed
+export.zip
+export.xml
+*.health.json
+.DS_Store

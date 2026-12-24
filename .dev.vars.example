@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local testing with `npm run dev`. Never commit .dev.vars.
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=paste-from-google-cloud
+ALLOWED_EMAIL=you@example.com
+SEAL_KEY=run-openssl-rand-base64-48-and-paste-the-result-here

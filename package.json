@@ -1,0 +1,16 @@
+{
+  "name": "side-by-side-health-mcp",
+  "version": "0.1.0",
+  "description": "A tiny, read-only MCP connector that shows Fitbit and Apple Watch readings side by side, each labelled with its source. No database, no phone app, locked to one Google account.",
+  "type": "module",
+  "main": "src/index.js",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "setup": "node scripts/setup.mjs",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  }
+}
