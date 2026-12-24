@@ -96,7 +96,13 @@ About 30 to 45 minutes. Everything used here is free.
 
 ### Step 2: Get your copy of this project
 
-On this project's GitHub page, click the green **Code** button → **Download ZIP**, and unzip it. (If you use git, clone it instead.)
+Go to <https://github.com/ankur11235/side-by-side-health-mcp>, click the green **Code** button → **Download ZIP**, and unzip it.
+
+If you use git, clone it instead:
+
+```bash
+git clone https://github.com/ankur11235/side-by-side-health-mcp.git
+```
 
 Open a terminal **in that folder**. On a Mac: right-click the folder in Finder → **New Terminal at Folder**. On Windows: open the folder, click the address bar, type `powershell` and press Enter.
 
