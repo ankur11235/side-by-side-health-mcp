@@ -11,5 +11,5 @@
     "TIMEZONE": "UTC"
   }
   // The four secrets (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ALLOWED_EMAIL,
-  // SEAL_KEY) are NOT written here. See README: "Step 3".
+  // SEAL_KEY) are NOT written here. See README: "Step 5".
 }

@@ -120,7 +120,7 @@ export const TOOLS = [
         data,
         if_apple_health_is_missing_or_old:
           'Apple Watch data reaches Google only when the Google Health iPhone app uploads it. Open that app and pull down on the Today tab to force a sync. ' +
-          'If Apple Health never appears, turn it on in the app under Connections > Partner apps > Apple Health.',
+          'If Apple Health never appears, turn it on in the app under Connections > Apps and services > Apple Health.',
       };
     },
   },

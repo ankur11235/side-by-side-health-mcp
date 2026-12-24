@@ -81,17 +81,18 @@ About 30 to 45 minutes. Everything used here is free.
 
 **You need:**
 
-- an iPhone with the Google Health app, and a Google account;
+- a Fitbit and an Apple Watch, and an iPhone on iOS 16.4 or later with the Google Health app;
+- an adult Google Account (Google's rule for linking Apple Health);
 - a free [Cloudflare account](https://dash.cloudflare.com/sign-up);
-- a computer with [Node.js](https://nodejs.org) version 20 or newer (a free program that runs the setup commands);
-- a Claude plan that allows custom connectors.
+- a computer with [Node.js](https://nodejs.org) version 22.19 or newer (a free program that runs the setup commands; the version marked "LTS" on its site is fine);
+- a Claude account. Custom connectors work on every plan, but the Free plan allows only one, and on a Team or Enterprise plan only an owner (or someone they have given that right) can add one.
 
-**What a "terminal" is:** a window where you type commands. On a Mac, open the app called Terminal. On Windows, open PowerShell. Each grey box below is one command: paste it, press Enter, and wait for it to finish before the next.
+**What a "terminal" is:** a window where you type commands. On a Mac, open the app called Terminal. On Windows, open Command Prompt (not PowerShell, which often blocks these commands). Each grey box below is one command: paste it, press Enter, and wait for it to finish before the next.
 
 ### Step 1: On your iPhone
 
 1. Install the **Google Health** app (the app that used to be called Fitbit) and sign in with your Google account. Pair your Fitbit there if you have not already.
-2. In the app: tap the devices icon (top left) → **Partner apps** → **Apple Health** → turn it on and allow the data types you want to compare.
+2. In the app: tap **Connections** (top left) → **Apps and services** → under "Add connections", **Apple Health** → **Get started** → **Agree**. Then allow the data types you want to compare, or tap **Turn All Categories On**, and tap **Done**.
 3. Pull down on the **Today** tab to force a first upload.
 
 ### Step 2: Get your copy of this project
@@ -104,9 +105,9 @@ If you use git, clone it instead:
 git clone https://github.com/ankur11235/side-by-side-health-mcp.git
 ```
 
-Open a terminal **in that folder**. On a Mac: right-click the folder in Finder → **New Terminal at Folder**. On Windows: open the folder, click the address bar, type `powershell` and press Enter.
+Open a terminal **in that folder**. On a Mac: right-click the folder in Finder → **New Terminal at Folder**. On Windows: open the folder, click the address bar, type `cmd` and press Enter. The right folder is the one that contains `package.json`; unzipping sometimes puts it inside another folder of the same name.
 
-Check that Node.js is installed. This should print a number that starts with 20 or higher:
+Check that Node.js is installed. This should print `v22.19.0` or higher. If it prints a lower number, or an error, install the current version from [nodejs.org](https://nodejs.org) and open a new terminal:
 
 ```bash
 node --version
@@ -122,11 +123,15 @@ npx wrangler login
 
 (The first time, it asks whether to install "wrangler", Cloudflare's own tool. Answer `y`.)
 
+Optional, but best done now: open the file `wrangler.jsonc` in a text editor and change `TIMEZONE` from `UTC` to your own, for example `Europe/London` or `America/New_York`, so that "today" means your today.
+
 Put the connector online:
 
 ```bash
 npx wrangler deploy
 ```
+
+On a new Cloudflare account it may first ask "Would you like to register a workers.dev subdomain now?". Answer `y`, type a short name of your own (small letters, numbers and dashes) and confirm. That name becomes the `YOUR-NAME` part of your address, so choose one you do not mind being public. A brand-new address can take a few minutes to start working.
 
 It prints your connector's address, which looks like this:
 
@@ -138,16 +143,14 @@ https://side-by-side-health-mcp.YOUR-NAME.workers.dev
 
 > **Copy the address from the terminal, not from an email or chat message.** If you send the address to yourself, many email and chat apps quietly replace it with their own redirect link (a long address that starts with something like `safelinks.protection.outlook.com`, `urldefense.com` or `google.com/url`). It looks clickable, but it is not your connector's address, and Google and Claude will both reject it. The setup script in Step 5 refuses such links and prints the right addresses for you to copy.
 
-Optional: before deploying, open the file `wrangler.jsonc` and change `TIMEZONE` from `UTC` to your own, for example `Europe/London` or `America/New_York`, so that "today" means your today.
-
 ### Step 4: Let it read from Google (Google Cloud)
 
 You are creating your own private "app" in Google's developer console that only you use.
 
 1. Create a project: <https://console.cloud.google.com/projectcreate>
 2. Turn on the Google Health API: <https://console.cloud.google.com/apis/library/health.googleapis.com> → **Enable**
-3. Consent screen: <https://console.cloud.google.com/auth/overview> → **Get started**. Choose audience **External**. Under **Audience → Test users**, add your own Google address.
-4. Under **Data access**, add these three permissions ("scopes"). All three are read-only:
+3. Consent screen: <https://console.cloud.google.com/auth/overview> → **Get started**. Enter any app name and your own email, choose audience **External**, enter your email again as the contact, read and accept Google's user data policy, and click **Create**. Then open **Audience**, and under **Test users** click **Add users**, enter your own Google address and click **Save**. Without this step Google refuses your sign-in.
+4. Under **Data access**, click **Add or remove scopes**, search for "Google Health API" and tick these three permissions ("scopes"). Then click **Update**, and **Save** on the page behind it. All three are read-only:
    - `https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly`
    - `https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly`
    - `https://www.googleapis.com/auth/googlehealth.sleep.readonly`
@@ -157,7 +160,7 @@ You are creating your own private "app" in Google's developer console that only 
    https://side-by-side-health-mcp.YOUR-NAME.workers.dev/callback
    ```
 
-6. Google now shows a **client ID** and a **client secret**. Leave that page open for the next step.
+6. Google now shows a **client ID** and a **client secret**. **Google shows the full secret only this once**, so leave that box open until you finish Step 5. If you close it too soon, open the client again and add a new secret. New settings can take from 5 minutes to a few hours to start working at Google.
 
 ### Step 5: Give the connector its settings
 
@@ -215,14 +218,14 @@ openssl rand -base64 48 | npx wrangler secret put SEAL_KEY
 
 ### Step 6: Add it to Claude
 
-1. Open [claude.ai](https://claude.ai) → **Settings → Connectors → Add custom connector**.
+1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → **Add** → **Add custom connector**.
 2. Paste your address followed by `/mcp`, copied from what the setup script printed:
 
    ```
    https://side-by-side-health-mcp.YOUR-NAME.workers.dev/mcp
    ```
 
-3. Click **Connect**. You see this connector's own page first, then Google's. Google warns that the app is unverified: that is because it is your own private app. Continue, and leave the health boxes ticked.
+3. Click **Continue** if it is shown, leave the sign-in settings as Claude fills them in, and click **Add**. If Claude does not start the sign-in by itself, click **Connect**. You see this connector's own page first, then Google's. Google warns that the app is unverified: that is because it is your own private app. Continue, and leave the health boxes ticked.
 4. The connector now also appears in Claude on your iPhone. Ask: *"Check my health sources status."*
 
 ### If something goes wrong
