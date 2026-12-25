@@ -1,6 +1,8 @@
 // google.js — every call this server makes to Google lives in this one file,
 // so it is easy to check that it only ever READS.
 
+import { addDays } from './compare.js';
+
 export const GOOGLE_SCOPES = [
   'openid',
   'email',
@@ -118,9 +120,45 @@ export async function listDataPoints(googleToken, dataType, filter, { maxPages =
   return { points, truncated: true };
 }
 
-async function getJson(url, googleToken) {
+/**
+ * Google's own daily step totals for up to 90 days, one row per day.
+ *
+ * This is the one question sent as a POST, because Google takes its details in
+ * the body. It still only reads: it runs on the same read-only permission.
+ *
+ * Google merges sources when it adds up a day, which this project never does.
+ * So the question is always limited to Google's "google-wearables" family
+ * (Fitbit trackers and Pixel Watch). Google offers no such family for Apple
+ * Health, which is why Apple steps cannot be totalled this way.
+ */
+export async function dailyStepTotals(googleToken, start, endInclusive) {
+  const date = (text) => {
+    const [year, month, day] = text.split('-').map(Number);
+    return { date: { year, month, day } };
+  };
+  const question = {
+    range: { start: date(start), end: date(addDays(endInclusive, 1)) },
+    windowSizeDays: 1,
+    pageSize: 90,
+    dataSourceFamily: 'users/me/dataSourceFamilies/google-wearables',
+  };
+  const url = new URL(`${HEALTH_URL}/steps/dataPoints:dailyRollUp`);
+  const rows = [];
+  let pageToken = '';
+  for (let page = 0; page < 3; page++) {
+    const body = await getJson(url, googleToken, pageToken ? { ...question, pageToken } : question);
+    rows.push(...(body.rollupDataPoints || []));
+    pageToken = body.nextPageToken || '';
+    if (!pageToken) return { rows, truncated: false };
+  }
+  return { rows, truncated: true };
+}
+
+async function getJson(url, googleToken, question) {
+  const headers = { authorization: 'Bearer ' + googleToken };
+  const init = question ? { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(question) } : { headers };
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(url, { headers: { authorization: 'Bearer ' + googleToken } });
+    const res = await fetch(url, init);
     if (res.ok) return res.json();
     if ((res.status === 429 || res.status >= 500) && attempt === 0) {
       await new Promise((resolve) => setTimeout(resolve, 400));

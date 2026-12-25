@@ -13,6 +13,7 @@ Unofficial. Not affiliated with Google, Fitbit, Apple, Cloudflare or Anthropic. 
 - **Side by side, never blended.** Each answer puts the Fitbit reading next to the Apple Health reading and shows the gap. Nothing is merged or averaged across devices.
 - **Honest about gaps.** A device with no data shows as *missing*, not zero. Recent days carry a note that Apple Watch data can arrive late. If a limit cuts a day short, the answer names that day.
 - **Heart rate variability kept apart.** Fitbit and Apple Watch measure it in different ways (called RMSSD and SDNN). They are returned in separate lists and never compared.
+- **One page for a doctor's visit.** Sleep, resting heart rate and steps over the last 30 to 90 days: up to three main points, blank lines to fill in by hand, and usual levels per source. It states what the devices recorded and gives no cause, diagnosis or advice.
 - **Read-only.** It asks Google only for permission to read, and has no way to change or delete anything.
 - **Locked to one Google account.** Anyone else who finds your connector's address is turned away, and the permission they just gave is cancelled on the spot.
 
@@ -23,6 +24,7 @@ Things you can ask Claude once it is set up:
 - "Show my heart rate hour by hour yesterday from both devices."
 - "How did each device score last night's sleep?"
 - "Is my Apple Watch data up to date?"
+- "Make a one-page health summary for my doctor's appointment."
 
 | Question type (tool) | What comes back |
 |---|---|
@@ -32,6 +34,7 @@ Things you can ask Claude once it is set up:
 | `hrv` | Heart rate variability in separate lists by measuring method (up to 31 days) |
 | `sleep` | Sleep sessions per source, by the morning you woke up, with bed and wake times (up to 14 days) |
 | `workouts` | Workout sessions with the source of each (up to 31 days) |
+| `doctor_visit_page` | One page for a doctor's visit: sleep, resting heart rate and steps over 30 to 90 days, ending yesterday or earlier. Each row is one source. Steps are Google's own daily totals for Fitbit and Google watches only; Apple Health steps are left out |
 
 ## How it works
 
@@ -71,8 +74,8 @@ Being straight about them:
 2. **You must connect again every 7 days by default.** This is Google's rule for apps in "Testing" mode. See [Google's 7-day limit](#googles-7-day-limit).
 3. **Short ranges.** Reading raw readings is heavier than reading Google's ready-made totals, so step comparisons cover at most 7 days per question.
 4. **Late data.** Apple Watch readings reach Google only when the Google Health iPhone app uploads them, which can be hours later.
-5. **How Apple readings are labelled depends on Google.** If Google passes the device name, you see "Apple Health · Apple Watch" and "Apple Health · iPhone" as separate columns. If it passes only "Apple Health", phone and watch steps could be counted together. The connector warns when it detects overlapping readings, but cannot split them.
-6. **Google's replies can be cut short.** Google has returned at most about 5,000 readings for one question without saying that more exist. The connector asks one day at a time to stay under that, and names any day that may still be incomplete. Heart rate, HRV, sleep and workout questions do not yet have that day-by-day protection.
+5. **How Apple readings are labelled depends on Google.** If Google passes the device name, you see "Apple Health · Apple Watch" and "Apple Health · iPhone" as separate columns. If it passes one name for both (on the author's account, "Apple Health · com.apple.health"), phone and watch readings arrive mixed, and plain adding counts the same steps twice. The connector cannot split them. Where readings under one name overlap in time, it counts that time once, using the higher reading, for steps, distance and active energy. Such a day is marked as an estimate, with the plain sum beside it as `raw_sum`, and a warning names the day. The estimate can be a little low if phone and watch each counted different steps in the same minute.
+6. **Google's replies can be cut short.** Google has returned at most about 5,000 readings for one question without saying that more exist. The connector asks one day at a time to stay under that, and names any day that may still be incomplete. A very busy day of heart rate is read again in four parts. HRV, sleep and workout questions do not yet have that day-by-day protection.
 7. **Trade-offs of having no database** (explained in [docs/DESIGN.md](docs/DESIGN.md)): a sign-in code could be reused within its 2-minute life by someone who also holds the matching secret, and a single token cannot be cancelled on its own; you cancel all of them by making a new encryption key.
 
 ## Set it up
@@ -282,8 +285,9 @@ src/oauth.js       sign-in (Claude to this server, this server to Google)
 src/seal.js        encrypted envelopes that replace a database
 src/google.js      every call to Google, all read-only
 src/mcp.js         the MCP conversation with Claude
-src/tools.js       the six questions Claude can ask
+src/tools.js       the seven questions Claude can ask
 src/compare.js     the side-by-side logic (pure functions)
+src/summary.js     the doctor-visit page (pure functions)
 scripts/setup.mjs  the setup script from Step 5
 ```
 

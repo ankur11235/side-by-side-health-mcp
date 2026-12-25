@@ -119,7 +119,7 @@ test('full sign-in, then tools work and only read', async () => {
   assert.equal(note.status, 202);
 
   const list = await (await rpc(tokens.access_token, 'tools/list')).json();
-  assert.deepEqual(list.result.tools.map((t) => t.name), ['sources_status', 'compare_daily', 'compare_heart_rate', 'hrv', 'sleep', 'workouts']);
+  assert.deepEqual(list.result.tools.map((t) => t.name), ['sources_status', 'compare_daily', 'compare_heart_rate', 'hrv', 'sleep', 'workouts', 'doctor_visit_page']);
   assert.ok(list.result.tools.every((t) => t.annotations.readOnlyHint === true));
 
   google.data.steps = [stepsPoint(FITBIT, '2026-12-20', 9, 1200), stepsPoint(APPLE, '2026-12-20', 9, 1100)];

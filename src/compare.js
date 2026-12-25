@@ -26,11 +26,37 @@ export function describeSource(dataSource = {}) {
   const [family, name] = PLATFORM_NAMES[platform] || ['unknown', 'Unknown source'];
   const device = dataSource.device?.displayName;
   const app = dataSource.application?.packageName;
-  const label = [name, device || app].filter(Boolean).join(' · ');
+  // Keep the name Google gave a platform we don't know, so two unfamiliar devices are never added together.
+  const unfamiliar = family === 'unknown' && platform !== 'PLATFORM_UNSPECIFIED' ? platform : null;
+  const label = [name, unfamiliar, device || app].filter(Boolean).join(' · ');
   // Google Health also writes Fitbit data INTO Apple Health. If such a reading
   // ever comes back to us marked as Apple Health, it is a copy, not a second opinion.
   const echo = platform === 'HEALTH_KIT' && /fitbit|com\.google/i.test(app || '');
   return { family, label, platform, echo };
+}
+
+/** One warning for each source that is really Fitbit data copied into Apple Health. */
+export function echoWarnings(points) {
+  const copies = points.map((p) => describeSource(p.dataSource)).filter((s) => s.echo).map((s) => s.label);
+  return [...new Set(copies)].map((label) => `${label} looks like Fitbit data that Google copied into Apple Health and back. Treat it as a duplicate, not as a second measurement.`);
+}
+
+/**
+ * Name whichever of the two wearables sent nothing, so it is not silently left
+ * out. A copy of Fitbit data inside Apple Health does not count as Apple's own.
+ */
+export function absentWearables(points) {
+  const present = new Set(points.map((p) => describeSource(p.dataSource)).filter((s) => !s.echo).map((s) => s.family));
+  if (!points.length) return []; // the tools already say that no source sent anything
+  return [['fitbit', 'Fitbit'], ['apple_health', 'Apple Health']]
+    .filter(([family]) => !present.has(family))
+    .map(([, name]) => `${name} sent nothing for this. That means unknown, not zero: it may not have been worn, connected or synced yet.`);
+}
+
+/** A real heart rate, or null. A 0 is how an unset number arrives, not a measurement. */
+export function bpmValue(raw) {
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 // What we can compare day by day. `dataType` is the name in Google's URL,
@@ -39,7 +65,7 @@ export const DAILY_METRICS = {
   steps: { dataType: 'steps', field: 'steps', kind: 'interval', unit: 'steps', combine: 'sum', value: (p) => Number(p.count) },
   distance: { dataType: 'distance', field: 'distance', kind: 'interval', unit: 'km', combine: 'sum', value: (p) => Number(p.millimeters) / 1e6 },
   active_energy: { dataType: 'active-energy-burned', field: 'activeEnergyBurned', kind: 'interval', unit: 'kcal', combine: 'sum', value: (p) => Number(p.kcal) },
-  resting_heart_rate: { dataType: 'daily-resting-heart-rate', field: 'dailyRestingHeartRate', kind: 'daily', unit: 'bpm', combine: 'average', value: (p) => Number(p.beatsPerMinute) },
+  resting_heart_rate: { dataType: 'daily-resting-heart-rate', field: 'dailyRestingHeartRate', kind: 'daily', unit: 'bpm', combine: 'average', value: (p) => bpmValue(p.beatsPerMinute) ?? NaN },
 };
 
 // ---- dates -----------------------------------------------------------------
@@ -111,19 +137,23 @@ export function civilClock(civil, instant, offset, timeZone) {
   }
 }
 
-/** Fallback when Google gives an instant plus an offset like "19800s" instead of a local date. */
-function localDateOf(instant, offset) {
+/**
+ * Fallback when Google gives an instant plus an offset like "19800s" instead of
+ * a local date. With no offset either, use the person's own time zone.
+ */
+function localDateOf(instant, offset, timeZone) {
   const ms = Date.parse(instant);
   if (Number.isNaN(ms)) return null;
+  if (!Number.isFinite(parseFloat(offset))) return todayIn(timeZone, ms);
   return new Date(ms + (parseFloat(offset) || 0) * 1000).toISOString().slice(0, 10);
 }
 
 /** Which calendar day (in the wearer's own time zone) a reading belongs to. */
-export function dayOf(kind, body) {
+export function dayOf(kind, body, timeZone) {
   if (kind === 'daily') return civilDate(body.date);
-  if (kind === 'sample') return civilDate(body.sampleTime?.civilTime) || localDateOf(body.sampleTime?.physicalTime, body.sampleTime?.utcOffset);
-  if (kind === 'sleep') return civilDate(body.interval?.civilEndTime) || localDateOf(body.interval?.endTime, body.interval?.endUtcOffset);
-  return civilDate(body.interval?.civilStartTime) || localDateOf(body.interval?.startTime, body.interval?.startUtcOffset);
+  if (kind === 'sample') return civilDate(body.sampleTime?.civilTime) || localDateOf(body.sampleTime?.physicalTime, body.sampleTime?.utcOffset, timeZone);
+  if (kind === 'sleep') return civilDate(body.interval?.civilEndTime) || localDateOf(body.interval?.endTime, body.interval?.endUtcOffset, timeZone);
+  return civilDate(body.interval?.civilStartTime) || localDateOf(body.interval?.startTime, body.interval?.startUtcOffset, timeZone);
 }
 
 /** The moment a reading was taken, for "how fresh is this source" checks. */
@@ -145,11 +175,13 @@ export function filterFor(dataType, kind, start, endInclusive) {
 }
 
 /**
- * Filter for one slice of one day of an interval metric, e.g. hours 6 to 12.
- * Google accepts "YYYY-MM-DD[THH:mm:ss]" for civil_start_time.
+ * Filter for one slice of one day of an interval or sample metric, e.g. hours 6 to 12.
+ * Google accepts "YYYY-MM-DD[THH:mm:ss]" for civil_start_time. The same shape for a
+ * sample's civil_time has not been tried on real data; if Google refuses it, readDay
+ * in tools.js keeps the first answer and says the day may be incomplete.
  */
-export function windowFilter(dataType, date, fromHour, toHour) {
-  const field = `${dataType.replace(/-/g, '_')}.interval.civil_start_time`;
+export function windowFilter(dataType, date, fromHour, toHour, kind = 'interval') {
+  const field = `${dataType.replace(/-/g, '_')}.${kind === 'sample' ? 'sample_time.civil_time' : 'interval.civil_start_time'}`;
   const from = `${date}T${pad(fromHour)}:00:00`;
   const to = toHour >= 24 ? addDays(date, 1) : `${date}T${pad(toHour)}:00:00`;
   return `${field} >= "${from}" AND ${field} < "${to}"`;
@@ -166,22 +198,23 @@ const recentNote = (date, today) =>
  * Build one row per day with one reading per source.
  * points: raw data points from Google. metric: an entry of DAILY_METRICS.
  */
-export function dailyTable(points, metric, start, end, today) {
-  const sources = new Map(); // label -> { family, echo, days: Map(date -> {total, count, spans}) }
+export function dailyTable(points, metric, start, end, today, timeZone) {
+  const sources = new Map(); // label -> { family, echo, days: Map(date -> {total, count, spans}) }, spans: [start, end, value]
   for (const point of points) {
     const body = point[metric.field];
     if (!body) continue;
     const value = metric.value(body);
-    const date = dayOf(metric.kind, body);
-    if (!Number.isFinite(value) || !date || date < start || date > end) continue;
+    const date = dayOf(metric.kind, body, timeZone);
+    if (!date || date < start || date > end) continue;
     const src = describeSource(point.dataSource);
     if (!sources.has(src.label)) sources.set(src.label, { ...src, days: new Map() });
+    if (!Number.isFinite(value)) continue; // not measured: the source is listed, its day stays missing
     const days = sources.get(src.label).days;
     if (!days.has(date)) days.set(date, { total: 0, count: 0, spans: [] });
     const cell = days.get(date);
     cell.total += value;
     cell.count += 1;
-    if (metric.kind === 'interval') cell.spans.push([Date.parse(body.interval?.startTime), Date.parse(body.interval?.endTime)]);
+    if (metric.kind === 'interval') cell.spans.push([Date.parse(body.interval?.startTime), Date.parse(body.interval?.endTime), value]);
   }
 
   const labels = [...sources.keys()].sort();
@@ -191,8 +224,15 @@ export function dailyTable(points, metric, start, end, today) {
       const src = sources.get(label);
       const cell = src.days.get(date);
       if (!cell) return { source: label, value: null, note: 'no data (this is not the same as zero)' };
-      if (hasOverlap(cell.spans)) {
-        warnings.add(`${label} has overlapping readings on ${date}. Two devices may be reporting under one name, so its total could be too high.`);
+      if (metric.combine === 'sum' && hasOverlap(cell.spans)) {
+        // Two devices under one name (an iPhone and an Apple Watch, say) would be added together.
+        const whole = metric.unit === 'steps' ? 0 : 1;
+        const once = round(countOnce(cell.spans), whole);
+        // Readings can overlap by a moment without changing the total. Only a day whose total changes is an estimate.
+        if (once !== round(cell.total, whole)) {
+          warnings.add(`${label} has overlapping readings on ${date}. Two devices may be reporting under one name, so time covered twice is counted once, using the higher reading. That day's value is an estimate; raw_sum is what plain adding gives.`);
+          return { source: label, value: once, estimate: true, raw_sum: round(cell.total), readings: cell.count, note: 'Estimate: overlapping readings were counted once.' };
+        }
       }
       return { source: label, value: round(metric.combine === 'sum' ? cell.total : cell.total / cell.count), readings: cell.count };
     });
@@ -208,9 +248,8 @@ export function dailyTable(points, metric, start, end, today) {
     return row;
   });
 
-  for (const src of sources.values()) {
-    if (src.echo) warnings.add(`${src.label} looks like Fitbit data that Google copied into Apple Health and back. Treat it as a duplicate, not as a second measurement.`);
-  }
+  for (const warning of echoWarnings(points)) warnings.add(warning);
+  if (sources.has('Unknown source')) warnings.add('Google did not say which device or app sent the readings under "Unknown source". They may come from more than one, so that total could be too high.');
   return { unit: metric.unit, per_day: metric.combine, sources: labels, days: rows, warnings: [...warnings] };
 }
 
@@ -222,6 +261,33 @@ function hasOverlap(spans) {
     latestEnd = Math.max(latestEnd, e);
   }
   return false;
+}
+
+/**
+ * Add up readings of one source for one day, counting each stretch of time once.
+ * A reading's amount is spread evenly over its own length. Where readings
+ * overlap, the stretch counts at the highest of their rates, not at their sum.
+ * Only used when hasOverlap() is true, so days without overlap keep their exact sum.
+ */
+export function countOnce(spans) {
+  let total = 0;
+  const placed = [];
+  for (const [s, e, value] of spans) {
+    // A reading without a usable length cannot be placed in time, so it is added as it is.
+    if (Number.isFinite(s) && Number.isFinite(e) && e > s) placed.push({ s, e, rate: value / (e - s) });
+    else total += value;
+  }
+  const edges = [...new Set(placed.flatMap((r) => [r.s, r.e]))].sort((a, b) => a - b);
+  placed.sort((a, b) => a.s - b.s);
+  let next = 0;
+  let active = [];
+  for (let i = 0; i + 1 < edges.length; i++) {
+    const [from, to] = [edges[i], edges[i + 1]];
+    while (next < placed.length && placed[next].s <= from) active.push(placed[next++]);
+    active = active.filter((r) => r.e > from);
+    if (active.length) total += Math.max(...active.map((r) => r.rate)) * (to - from);
+  }
+  return total;
 }
 
 // ---- heart rate variability -------------------------------------------------
@@ -241,7 +307,7 @@ export function hrvValue(raw) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-export function hrvReport(nightlyPoints, samplePoints, start, end) {
+export function hrvReport(nightlyPoints, samplePoints, start, end, timeZone) {
   const buckets = { rmssd: new Map(), sdnn: new Map() };
   const add = (method, date, source, value) => {
     if (value === null) return;
@@ -255,7 +321,7 @@ export function hrvReport(nightlyPoints, samplePoints, start, end) {
   const methods = new Map(); // source label -> { rmssd: bool, sdnn: bool }
   for (const point of samplePoints) {
     const body = point.heartRateVariability;
-    const date = body && dayOf('sample', body);
+    const date = body && dayOf('sample', body, timeZone);
     if (!date || date < start || date > end) continue;
     const src = describeSource(point.dataSource);
     // Apple Health holds only SDNN, so an RMSSD number on an Apple reading is not a measurement.
@@ -310,13 +376,13 @@ const byDateThenSource = (a, b) => a.date.localeCompare(b.date) || a.source.loca
 
 // ---- heart rate through one day --------------------------------------------
 
-export function heartRateByHour(points, date) {
+export function heartRateByHour(points, date, timeZone) {
   const sources = new Map(); // label -> Map(hour -> {total,count,min,max})
   for (const point of points) {
     const body = point.heartRate;
-    const bpm = body && Number(body.beatsPerMinute);
-    if (!Number.isFinite(bpm) || dayOf('sample', body) !== date) continue;
-    const hour = body.sampleTime?.civilTime?.time?.hours ?? new Date(Date.parse(body.sampleTime?.physicalTime) + (parseFloat(body.sampleTime?.utcOffset) || 0) * 1000).getUTCHours();
+    const bpm = body && bpmValue(body.beatsPerMinute);
+    if (!bpm || dayOf('sample', body, timeZone) !== date) continue;
+    const hour = Number(civilClock(body.sampleTime?.civilTime, body.sampleTime?.physicalTime, body.sampleTime?.utcOffset, timeZone).slice(11, 13));
     const label = describeSource(point.dataSource).label;
     if (!sources.has(label)) sources.set(label, new Map());
     const hours = sources.get(label);
@@ -345,7 +411,7 @@ export function sleepNights(points, start, end, timeZone) {
   const nights = [];
   for (const point of points) {
     const body = point.sleep;
-    const date = body && dayOf('sleep', body);
+    const date = body && dayOf('sleep', body, timeZone);
     if (!date || date < start || date > end) continue;
     const stages = {};
     for (const stage of body.summary?.stagesSummary || []) stages[String(stage.type).toLowerCase() + '_minutes'] = Number(stage.minutes);
@@ -367,7 +433,7 @@ export function workoutList(points, start, end, timeZone) {
   const out = [];
   for (const point of points) {
     const body = point.exercise;
-    const date = body && dayOf('session', body);
+    const date = body && dayOf('session', body, timeZone);
     if (!date || date < start || date > end) continue;
     const m = body.metricsSummary || {};
     const seconds = parseFloat(body.activeDuration) || (Date.parse(body.interval?.endTime) - Date.parse(body.interval?.startTime)) / 1000;
@@ -379,7 +445,7 @@ export function workoutList(points, start, end, timeZone) {
       minutes: Number.isFinite(seconds) ? round(seconds / 60) : null,
       distance_km: m.distanceMillimeters != null ? round(Number(m.distanceMillimeters) / 1e6, 2) : null,
       kcal: m.caloriesKcal != null ? round(Number(m.caloriesKcal)) : null,
-      average_bpm: m.averageHeartRateBeatsPerMinute != null ? Number(m.averageHeartRateBeatsPerMinute) : null,
+      average_bpm: bpmValue(m.averageHeartRateBeatsPerMinute),
     });
   }
   return out.sort((a, b) => (a.started || a.date).localeCompare(b.started || b.date) || a.source.localeCompare(b.source));
@@ -387,7 +453,7 @@ export function workoutList(points, start, end, timeZone) {
 
 // ---- which sources are sending data, and how fresh --------------------------
 
-export function freshness(points, field, kind, now = Date.now()) {
+export function freshness(points, field, kind, now = Date.now(), timeZone) {
   const sources = new Map();
   for (const point of points) {
     const body = point[field];
@@ -397,7 +463,7 @@ export function freshness(points, field, kind, now = Date.now()) {
     entry.readings += 1;
     const instant = instantOf(kind, body);
     if (instant && (!entry.newest || instant > entry.newest)) entry.newest = instant;
-    const day = dayOf(kind, body);
+    const day = dayOf(kind, body, timeZone);
     if (day && (!entry.newest_day || day > entry.newest_day)) entry.newest_day = day;
     sources.set(label, entry);
   }
