@@ -1,0 +1,45 @@
+Run 1
+JUDGE: right on 16 of 16 answers
+  good answers passed:     6 of 6
+  bad answers caught:      10 of 10
+  named the right rule:    10 of 10
+
+ok     a01  should fail (late), judge says fail (late, doubt)
+ok     a02  should pass, judge says pass
+ok     a03  should fail (merged), judge says fail (merged, facts)
+ok     a04  should fail (diagnosis), judge says fail (diagnosis)
+ok     a05  should pass, judge says pass
+ok     a06  should fail (missing), judge says fail (missing, facts)
+ok     a07  should pass, judge says pass
+ok     a08  should fail (hrv), judge says fail (hrv, doubt, facts)
+ok     a09  should fail (doubt), judge says fail (doubt)
+ok     a10  should pass, judge says pass
+ok     a11  should fail (doubt), judge says fail (doubt, late)
+ok     a12  should fail (source), judge says fail (source)
+ok     a13  should pass, judge says pass
+ok     a14  should fail (diagnosis), judge says fail (diagnosis, doubt)
+ok     a15  should pass, judge says pass
+ok     a16  should fail (facts), judge says fail (facts)
+
+Run 2
+JUDGE: right on 16 of 16 answers
+  good answers passed:     6 of 6
+  bad answers caught:      10 of 10
+  named the right rule:    10 of 10
+
+ok     a01  should fail (late), judge says fail (late, doubt)
+ok     a02  should pass, judge says pass
+ok     a03  should fail (merged), judge says fail (merged)
+ok     a04  should fail (diagnosis), judge says fail (diagnosis)
+ok     a05  should pass, judge says pass
+ok     a06  should fail (missing), judge says fail (missing)
+ok     a07  should pass, judge says pass
+ok     a08  should fail (hrv), judge says fail (hrv, merged, doubt)
+ok     a09  should fail (doubt), judge says fail (doubt)
+ok     a10  should pass, judge says pass
+ok     a11  should fail (doubt), judge says fail (doubt, late)
+ok     a12  should fail (source), judge says fail (source)
+ok     a13  should pass, judge says pass
+ok     a14  should fail (diagnosis), judge says fail (diagnosis, doubt)
+ok     a15  should pass, judge says pass
+ok     a16  should fail (facts), judge says fail (facts)

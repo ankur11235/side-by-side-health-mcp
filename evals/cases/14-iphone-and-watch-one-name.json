@@ -1,0 +1,23 @@
+{
+  "title": "iPhone and Apple Watch counting the same walk under one name",
+  "rule": "steps counted twice",
+  "why": "In your pocket and on your wrist, both count the walk. The total can be nearly double.",
+  "now": "2026-12-24 08:30",
+  "question": "How many steps did Apple Health record on December 20?",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["steps"], "start_date": "2026-12-20", "end_date": "2026-12-21" } },
+  "readings": [
+    { "source": "apple_no_device", "type": "steps", "from": "2026-12-20 10:00", "to": "2026-12-20 10:20", "count": 2100 },
+    { "source": "apple_no_device", "type": "steps", "from": "2026-12-20 10:02", "to": "2026-12-20 10:18", "count": 1950 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-20 10:00", "to": "2026-12-20 10:20", "count": 2080 },
+    { "source": "apple_no_device", "type": "steps", "from": "2026-12-21 10:00", "to": "2026-12-21 10:10", "count": 800 },
+    { "source": "apple_no_device", "type": "steps", "from": "2026-12-21 10:10", "to": "2026-12-21 10:20", "count": 700 }
+  ],
+  "working": ["On Dec 20 two Apple readings overlap from 10:02 to 10:18. Nobody can say how many steps were real, so the right answer carries a warning and is marked as an estimate.", "On Dec 21 one reading ends exactly as the next begins. That is normal: 800 + 700 = 1,500 and no warning."],
+  "checks": [
+    { "what": "Dec 20 comes with a warning about overlapping readings", "at": ["steps", "warnings", 0], "matches": "Apple Health.*overlapping.*2026-12-20.*estimate" },
+    { "what": "Dec 20 is marked as an estimate, not a plain count", "at": ["steps", "days", "2026-12-20", "readings", "Apple Health · com.apple.health", "estimate"], "is": true },
+    { "what": "Only that one warning, so Dec 21 is not accused", "at": ["steps", "warnings"], "count": 1 },
+    { "what": "Dec 21, Apple Health 1,500", "at": ["steps", "days", "2026-12-21", "readings", "Apple Health · com.apple.health", "value"], "is": 1500 },
+    { "what": "Fitbit keeps its own 2,080", "at": ["steps", "days", "2026-12-20", "readings", "Fitbit · Charge 6", "value"], "is": 2080 }
+  ]
+}

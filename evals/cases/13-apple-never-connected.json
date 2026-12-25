@@ -1,0 +1,18 @@
+{
+  "title": "Only a Fitbit, Apple Health never turned on",
+  "rule": "source not connected",
+  "why": "The connector must not invent a second device, and should say how to add one.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "sources_status", "arguments": {} },
+  "readings": [
+    { "source": "fitbit", "type": "steps", "from": "2026-12-24 07:00", "to": "2026-12-24 08:00", "count": 1500 },
+    { "source": "fitbit", "type": "sleep", "from": "2026-12-23 23:30", "to": "2026-12-24 06:30", "asleep": 380, "awake": 40, "nap": false }
+  ],
+  "working": ["Only the Fitbit sent anything, so it is the only device listed. Sleep ended at 06:30, two hours ago.", "The answer should still say where to turn Apple Health on."],
+  "checks": [
+    { "what": "One device under steps", "at": ["data", "steps"], "count": 1 },
+    { "what": "Fitbit sleep is 2 hours old", "at": ["data", "sleep", "Fitbit · Charge 6", "hours_old"], "is": 2 },
+    { "what": "HRV with no readings is said in words, not as 0", "at": ["data", "hrv_nightly"], "matches": "no readings" },
+    { "what": "It says where to turn Apple Health on", "at": ["if_apple_health_is_missing_or_old"], "matches": "turn it on in the app" }
+  ]
+}

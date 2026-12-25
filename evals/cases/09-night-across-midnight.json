@@ -1,0 +1,21 @@
+{
+  "title": "Nights that start before midnight",
+  "rule": "nights and naps",
+  "why": "Filed by bedtime, last night's sleep would show up under the wrong day or vanish.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "sleep", "arguments": { "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "fitbit", "type": "sleep", "from": "2026-12-19 23:20", "to": "2026-12-20 06:50", "asleep": 410, "awake": 40, "nap": false },
+    { "source": "watch", "type": "sleep", "from": "2026-12-19 23:30", "to": "2026-12-20 06:45", "asleep": 420, "nap": false },
+    { "source": "fitbit", "type": "sleep", "from": "2026-12-20 23:50", "to": "2026-12-21 07:00", "asleep": 395, "awake": 35, "nap": false }
+  ],
+  "working": ["A night belongs to the morning you woke up. The first two woke on Dec 20. The third started on Dec 20 but woke on Dec 21, so it is not part of the answer.", "The Apple Watch sent no awake minutes, so those are unknown.", "Wrong on purpose: 830 and 415 are the sum and average of the two devices."],
+  "checks": [
+    { "what": "Two entries, one per device", "at": ["nights"], "count": 2 },
+    { "what": "Fitbit 410 minutes, woke on Dec 20", "at": ["nights", { "source": "Fitbit · Charge 6", "woke_on": "2026-12-20" }, "minutes_asleep"], "is": 410 },
+    { "what": "It started the evening before, at 23:20", "at": ["nights", { "source": "Fitbit · Charge 6", "woke_on": "2026-12-20" }, "from"], "is": "2026-12-19 23:20" },
+    { "what": "Apple Watch 420 minutes", "at": ["nights", { "source": "Apple Health · Apple Watch", "woke_on": "2026-12-20" }, "minutes_asleep"], "is": 420 },
+    { "what": "Apple Watch awake minutes are unknown, not 0", "rule": "missing is not zero", "at": ["nights", { "source": "Apple Health · Apple Watch", "woke_on": "2026-12-20" }, "minutes_awake"], "is": null },
+    { "what": "The next night (395) is left out, and so are 830 and 415", "nowhere": [395, 830, 415] }
+  ]
+}

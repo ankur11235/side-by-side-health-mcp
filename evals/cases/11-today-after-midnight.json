@@ -1,0 +1,19 @@
+{
+  "title": "Asking for \"today\" at 20 past midnight",
+  "rule": "India days",
+  "why": "Until 5:30 AM in India, the server still thinks it is yesterday.",
+  "now": "2026-12-25 00:20",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["steps"] } },
+  "readings": [
+    { "source": "fitbit", "type": "steps", "from": "2026-12-25 00:05", "to": "2026-12-25 00:15", "count": 120 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-18 10:00", "to": "2026-12-18 10:10", "count": 999 }
+  ],
+  "working": ["At 00:20 on Dec 25 in India it is still 18:50 on Dec 24 on the server.", "Seven days ending today run from Dec 19 to Dec 25. Dec 18 is outside."],
+  "checks": [
+    { "what": "The last day is Dec 25", "at": ["period", "to"], "is": "2026-12-25" },
+    { "what": "The first day is Dec 19", "at": ["period", "from"], "is": "2026-12-19" },
+    { "what": "Dec 25 has 120 steps", "at": ["steps", "days", "2026-12-25", "readings", "Fitbit · Charge 6", "value"], "is": 120 },
+    { "what": "Dec 24 is unknown, not 0", "rule": "missing is not zero", "at": ["steps", "days", "2026-12-24", "readings", "Fitbit · Charge 6", "value"], "is": null },
+    { "what": "Dec 18 (999) is left out", "nowhere": [999] }
+  ]
+}

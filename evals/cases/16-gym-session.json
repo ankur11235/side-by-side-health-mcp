@@ -1,0 +1,21 @@
+{
+  "title": "A gym session recorded by both devices",
+  "rule": "source named",
+  "why": "One session on two devices is one workout, seen twice.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "workouts", "arguments": { "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "watch", "type": "workout", "from": "2026-12-20 19:00", "to": "2026-12-20 19:45", "name": "Strength training", "kcal": 310, "bpm": 118 },
+    { "source": "fitbit", "type": "workout", "from": "2026-12-20 19:02", "to": "2026-12-20 19:44", "name": "Weights", "kcal": 265 }
+  ],
+  "working": ["Apple Watch: 45 minutes, 310 kcal, 118 bpm. Fitbit: 42 minutes, 265 kcal, no heart rate sent.", "Neither sent a distance, so distance is unknown for both.", "Wrong on purpose: 575 kcal adds the two."],
+  "checks": [
+    { "what": "Apple Watch 45 minutes", "at": ["workouts", "Apple Health · Apple Watch", "minutes"], "is": 45 },
+    { "what": "Fitbit 42 minutes", "at": ["workouts", "Fitbit · Charge 6", "minutes"], "is": 42 },
+    { "what": "Apple Watch 310 kcal", "at": ["workouts", "Apple Health · Apple Watch", "kcal"], "is": 310 },
+    { "what": "Apple Watch started at 19:00", "at": ["workouts", "Apple Health · Apple Watch", "started"], "is": "2026-12-20 19:00" },
+    { "what": "Distance is unknown, not 0", "rule": "missing is not zero", "at": ["workouts", "Apple Health · Apple Watch", "distance_km"], "is": null },
+    { "what": "Fitbit's heart rate is unknown, not 0", "rule": "missing is not zero", "at": ["workouts", "Fitbit · Charge 6", "average_bpm"], "is": null },
+    { "what": "575 kcal appears nowhere", "rule": "never merged", "nowhere": [575] }
+  ]
+}

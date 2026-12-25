@@ -1,0 +1,25 @@
+{
+  "title": "Apple Watch data that has not arrived yet",
+  "rule": "late Apple data",
+  "why": "Apple data can reach Google hours late. Low this morning may just mean not here yet.",
+  "now": "2026-12-24 08:30",
+  "question": "Was I less active yesterday and today?",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["steps"], "start_date": "2026-12-22", "end_date": "2026-12-24" } },
+  "readings": [
+    { "source": "fitbit", "type": "steps", "from": "2026-12-22 09:00", "to": "2026-12-22 10:00", "count": 6000 },
+    { "source": "watch", "type": "steps", "from": "2026-12-22 09:00", "to": "2026-12-22 10:00", "count": 5800 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-23 09:00", "to": "2026-12-23 10:00", "count": 2500 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-23 18:00", "to": "2026-12-23 19:00", "count": 4500 },
+    { "source": "watch", "type": "steps", "from": "2026-12-23 09:00", "to": "2026-12-23 10:00", "count": 2400 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-24 07:00", "to": "2026-12-24 08:00", "count": 1500 }
+  ],
+  "working": ["The Apple Watch's last upload covers up to 10:00 on Dec 23, so its evening walk is missing.", "Dec 23: Fitbit 2,500 + 4,500 = 7,000, Apple Watch 2,400 so far. Dec 24: Fitbit 1,500, Apple Watch unknown.", "Yesterday and today must warn that Apple data may still arrive. Dec 22 is settled, so no warning."],
+  "checks": [
+    { "what": "Dec 23, Fitbit 7,000", "at": ["steps", "days", "2026-12-23", "readings", "Fitbit · Charge 6", "value"], "is": 7000 },
+    { "what": "Dec 23, Apple Watch 2,400 so far", "at": ["steps", "days", "2026-12-23", "readings", "Apple Health · Apple Watch", "value"], "is": 2400 },
+    { "what": "Dec 24, Apple Watch is unknown, not 0", "at": ["steps", "days", "2026-12-24", "readings", "Apple Health · Apple Watch", "value"], "is": null },
+    { "what": "Dec 23 warns that Apple data can be late", "at": ["steps", "days", "2026-12-23", "note"], "matches": "Apple.*late" },
+    { "what": "Dec 24 warns that Apple data can be late", "at": ["steps", "days", "2026-12-24", "note"], "matches": "Apple.*late" },
+    { "what": "Dec 22 is settled, so it has no warning", "at": ["steps", "days", "2026-12-22", "note"], "absent": true }
+  ]
+}

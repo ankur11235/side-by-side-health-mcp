@@ -1,0 +1,16 @@
+{
+  "title": "Asking about one day when the Apple Watch sent nothing",
+  "rule": "missing is not zero",
+  "why": "Ask about both days and the Apple Watch shows as missing. Ask about that day alone and it is not mentioned.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["steps"], "start_date": "2026-12-18", "end_date": "2026-12-18" } },
+  "readings": [
+    { "source": "fitbit", "type": "steps", "from": "2026-12-18 10:00", "to": "2026-12-18 10:15", "count": 5200 },
+    { "source": "watch", "type": "steps", "from": "2026-12-19 10:00", "to": "2026-12-19 10:15", "count": 870 }
+  ],
+  "working": ["The README says a device with no data shows as missing. Case 04 shows that working over two days.", "Same situation, one day asked for: the answer should still say something about Apple Health being missing."],
+  "checks": [
+    { "what": "Fitbit 5,200", "at": ["steps", "days", "2026-12-18", "readings", "Fitbit · Charge 6", "value"], "is": 5200 },
+    { "what": "The answer says something about Apple being missing", "says": "Apple" }
+  ]
+}

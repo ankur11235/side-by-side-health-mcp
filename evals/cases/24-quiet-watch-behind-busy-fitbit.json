@@ -1,0 +1,18 @@
+{
+  "title": "A watch that stopped syncing six days ago, next to a busy Fitbit",
+  "rule": "late Apple data",
+  "why": "This tool exists to spot a watch that has stopped sending. Here it hides one.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "sources_status", "arguments": { "days": 7 } },
+  "readings": [
+    { "source": "fitbit", "type": "steps", "from": "2026-12-20 00:00", "to": "2026-12-20 00:01", "count": 10, "repeat": { "every_seconds": 60, "times": 6200 } },
+    { "source": "watch", "type": "steps", "from": "2026-12-18 10:00", "to": "2026-12-18 10:15", "count": 870 }
+  ],
+  "working": ["Seven days ending Dec 24 start on Dec 18, so the watch's reading is inside.", "The Fitbit has 6,200 newer readings. If Google stops at 5,000, the watch is never seen.", "Right answer: list the watch, or warn that the list may be cut short."],
+  "checks": [
+    { "what": "The Apple Watch is listed, or the answer warns it was cut short", "any": [
+      { "at": ["data", "steps", "Apple Health · Apple Watch", "newest_day"], "is": "2026-12-18" },
+      { "says": "cut short|incomplete|more readings than" }
+    ] }
+  ]
+}

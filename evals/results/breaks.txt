@@ -1,0 +1,23 @@
+BREAK                                                         THESE EVALS                   ITS OWN TESTS
+Shows 0 when a device sent nothing                            caught, case 04 05 11 and 1 morecaught
+Adds a combined total of both devices to each day             caught, case 01 02 03 and 3 morecaught
+Drops the device name, so iPhone and watch share one column   caught, case 01 02 03 and 20 morecaught
+Leaves the source off sleep entries                           caught, case 08 09 19 and 1 morecaught
+Uses the server's day instead of India's                      caught, case 10 12            caught
+Thinks "today" is the server's today                          caught, case 11               MISSED
+Drops the note that Apple data can be late                    caught, case 05               caught
+Reports each device's oldest reading as its newest            caught, case 06               MISSED
+Files Apple Watch HRV under Fitbit's formula                  caught, case 07               caught
+Works out a gap between the two kinds of HRV                  caught, case 07               MISSED
+Marks every nap as a normal night                             caught, case 08               MISSED
+Files a night under the day you went to bed                   caught, case 09 19 23         caught
+Stops warning when iPhone and watch overlap                   caught, case 14               caught
+Gets the distance conversion wrong by ten times               caught, case 03               caught
+Shows a missing workout distance as 0 km                      caught, case 16               MISSED
+Stops telling Claude not to compare the two HRVs              caught, case 17               MISSED
+Hides a day that Google failed to return                      MISSED                        caught
+Never says a busy day of steps was cut short                  caught, case 18 24            caught
+Works out the gap as a wrong percentage                       MISSED                        caught
+Drops the advice that sleep stages differ between devices     MISSED                        MISSED
+
+Of 20 breaks: these evals caught 17, the connector's own tests caught 13, nobody caught 1.

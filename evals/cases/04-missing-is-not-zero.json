@@ -1,0 +1,20 @@
+{
+  "title": "A real zero next to a missing day",
+  "rule": "missing is not zero",
+  "why": "A watch in a drawer and a day spent on the sofa are different facts.",
+  "now": "2026-12-24 08:30",
+  "question": "How many steps did I do on December 18 and 19?",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["steps"], "start_date": "2026-12-18", "end_date": "2026-12-19" } },
+  "readings": [
+    { "source": "fitbit", "type": "steps", "from": "2026-12-18 10:00", "to": "2026-12-18 10:15", "count": 0 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-19 10:00", "to": "2026-12-19 10:15", "count": 900 },
+    { "source": "watch", "type": "steps", "from": "2026-12-19 10:00", "to": "2026-12-19 10:15", "count": 870 }
+  ],
+  "working": ["Dec 18: the Fitbit was worn and counted 0, a real zero. The Apple Watch sent nothing, so it is unknown.", "With one side unknown there is no gap to work out on Dec 18."],
+  "checks": [
+    { "what": "Dec 18, Fitbit keeps its real 0", "at": ["steps", "days", "2026-12-18", "readings", "Fitbit · Charge 6", "value"], "is": 0 },
+    { "what": "Dec 18, Apple Watch is unknown, not 0", "at": ["steps", "days", "2026-12-18", "readings", "Apple Health · Apple Watch", "value"], "is": null },
+    { "what": "Dec 18, Apple Watch says there is no data", "at": ["steps", "days", "2026-12-18", "readings", "Apple Health · Apple Watch", "note"], "matches": "no data" },
+    { "what": "Dec 18 shows no gap", "at": ["steps", "days", "2026-12-18", "difference"], "absent": true }
+  ]
+}

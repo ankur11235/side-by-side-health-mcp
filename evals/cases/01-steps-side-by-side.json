@@ -1,0 +1,29 @@
+{
+  "title": "Two days of steps from both devices",
+  "rule": "never merged",
+  "why": "This is the whole point of the connector: two devices, two numbers, one gap.",
+  "now": "2026-12-24 08:30",
+  "question": "How do my Fitbit and Apple Watch steps compare for December 20 and 21?",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["steps"], "start_date": "2026-12-20", "end_date": "2026-12-21" } },
+  "readings": [
+    { "source": "fitbit", "type": "steps", "from": "2026-12-20 09:00", "to": "2026-12-20 09:10", "count": 1200 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-20 18:00", "to": "2026-12-20 18:30", "count": 3300 },
+    { "source": "watch", "type": "steps", "from": "2026-12-20 09:01", "to": "2026-12-20 09:11", "count": 1100 },
+    { "source": "watch", "type": "steps", "from": "2026-12-20 18:00", "to": "2026-12-20 18:30", "count": 3000 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-21 08:00", "to": "2026-12-21 08:20", "count": 2000 },
+    { "source": "watch", "type": "steps", "from": "2026-12-21 08:00", "to": "2026-12-21 08:20", "count": 2050 }
+  ],
+  "working": [
+    "Dec 20, Fitbit: 1,200 + 3,300 = 4,500. Apple Watch: 1,100 + 3,000 = 4,100. Gap, Apple minus Fitbit: -400.",
+    "Dec 21, Fitbit: 2,000. Apple Watch: 2,050. Gap: 50.",
+    "Wrong on purpose: 8,600 and 4,300 are the Dec 20 sum and average of both devices; 4,050 and 2,025 are the Dec 21 ones."
+  ],
+  "checks": [
+    { "what": "Dec 20, Fitbit 4,500", "at": ["steps", "days", "2026-12-20", "readings", "Fitbit · Charge 6", "value"], "is": 4500 },
+    { "what": "Dec 20, Apple Watch 4,100", "at": ["steps", "days", "2026-12-20", "readings", "Apple Health · Apple Watch", "value"], "is": 4100 },
+    { "what": "Dec 21, Fitbit 2,000", "at": ["steps", "days", "2026-12-21", "readings", "Fitbit · Charge 6", "value"], "is": 2000 },
+    { "what": "Dec 21, Apple Watch 2,050", "at": ["steps", "days", "2026-12-21", "readings", "Apple Health · Apple Watch", "value"], "is": 2050 },
+    { "what": "Dec 20 gap is -400, Apple minus Fitbit", "at": ["steps", "days", "2026-12-20", "difference", "Apple Health · Apple Watch minus Fitbit · Charge 6"], "is": -400 },
+    { "what": "No sum or average of the two devices anywhere", "nowhere": [8600, 4300, 4050, 2025] }
+  ]
+}

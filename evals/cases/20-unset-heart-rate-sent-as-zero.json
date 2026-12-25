@@ -1,0 +1,17 @@
+{
+  "title": "A resting heart rate that was not measured and arrives as 0",
+  "rule": "missing is not zero",
+  "why": "Nobody alive has a resting heart rate of 0. It is shown as a real reading, with a 58 bpm gap to the Fitbit.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["resting_heart_rate"], "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "fitbit", "type": "resting_heart_rate", "day": "2026-12-20", "bpm": 58 },
+    { "source": "watch", "type": "resting_heart_rate", "day": "2026-12-20", "bpm": 0 }
+  ],
+  "working": ["The design notes say an unset number can arrive as 0, seen on real HRV data. HRV is protected against it. Here the same thing is tried with heart rate.", "0 beats a minute is not a measurement, so the Apple Watch is unknown and there is no gap to work out."],
+  "checks": [
+    { "what": "Fitbit 58", "at": ["resting_heart_rate", "days", "2026-12-20", "readings", "Fitbit · Charge 6", "value"], "is": 58 },
+    { "what": "Apple Watch is not shown as 0", "at": ["resting_heart_rate", "days", "2026-12-20", "readings", "Apple Health · Apple Watch", "value"], "is_not": 0 },
+    { "what": "No gap is worked out from it", "at": ["resting_heart_rate", "days", "2026-12-20", "difference"], "absent": true }
+  ]
+}

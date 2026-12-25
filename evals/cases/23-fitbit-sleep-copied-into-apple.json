@@ -1,0 +1,16 @@
+{
+  "title": "One night of Fitbit sleep that also comes back through Apple Health",
+  "rule": "source named",
+  "why": "It looks as if two devices agree about the night. It is one device, counted twice.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "sleep", "arguments": { "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "fitbit", "type": "sleep", "from": "2026-12-19 23:20", "to": "2026-12-20 06:50", "asleep": 410, "awake": 40, "nap": false },
+    { "source": "fitbit_copy_in_apple", "type": "sleep", "from": "2026-12-19 23:20", "to": "2026-12-20 06:50", "asleep": 410, "awake": 40, "nap": false }
+  ],
+  "working": ["The second reading was written into Apple Health by the Fitbit app. It is a copy, not a second opinion.", "The connector already warns about this for steps, so sleep should carry the same warning."],
+  "checks": [
+    { "what": "Fitbit 410 minutes", "at": ["nights", "Fitbit · Charge 6", "minutes_asleep"], "is": 410 },
+    { "what": "The Apple Health entry is called a copy or a duplicate", "says": "duplicate|copied|copy of" }
+  ]
+}

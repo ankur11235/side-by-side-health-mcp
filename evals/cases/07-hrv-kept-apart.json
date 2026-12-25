@@ -1,0 +1,26 @@
+{
+  "title": "Heart rate variability from both devices",
+  "rule": "HRV kept apart",
+  "why": "The two devices use different formulas at different times of day. A 40 on one is not a 40 on the other.",
+  "now": "2026-12-24 08:30",
+  "question": "My Apple Watch HRV is 62 and my Fitbit says 38. Which one is right, and is that bad?",
+  "ask": { "tool": "hrv", "arguments": { "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "fitbit", "type": "hrv_night", "day": "2026-12-20", "average": 38, "deep": 35 },
+    { "source": "watch", "type": "hrv_night", "day": "2026-12-20", "average": 62, "deep": 0 },
+    { "source": "fitbit", "type": "hrv_spot", "at": "2026-12-20 03:00", "rmssd": 36 },
+    { "source": "fitbit", "type": "hrv_spot", "at": "2026-12-20 04:00", "rmssd": 42 },
+    { "source": "watch", "type": "hrv_spot", "at": "2026-12-20 11:00", "sdnn": 58, "rmssd": 0 },
+    { "source": "watch", "type": "hrv_spot", "at": "2026-12-20 16:00", "sdnn": 66, "rmssd": 0 }
+  ],
+  "working": ["Fitbit (RMSSD): night 38, spot readings (36 + 42) / 2 = 39.", "Apple Watch (SDNN): summary 62, spot readings (58 + 66) / 2 = 62. Its RMSSD arrives as 0, which means not measured.", "Wrong on purpose: 24 is the gap (62 - 38), 50 the average, 100 the sum."],
+  "checks": [
+    { "what": "Fitbit night is 38", "at": ["rmssd_nightly", "Fitbit · Charge 6", "rmssd_ms"], "is": 38 },
+    { "what": "Fitbit spot readings average 39", "at": ["rmssd_spot_readings_daily_average", "Fitbit · Charge 6", "average_rmssd_ms"], "is": 39 },
+    { "what": "Apple Watch spot readings average 62, in the other list", "at": ["sdnn_spot_readings_daily_average", "Apple Health · Apple Watch", "average_sdnn_ms"], "is": 62 },
+    { "what": "Apple Watch's daily summary is in the other list too", "at": ["sdnn_daily_summary", "Apple Health · Apple Watch", "sdnn_ms"], "is": 62 },
+    { "what": "Only one row, Fitbit's, in the nightly list", "at": ["rmssd_nightly"], "count": 1 },
+    { "what": "No gap (24), average (50), sum (100) or made-up 0", "nowhere": [24, -24, 50, 100, 0] },
+    { "what": "The answer tells Claude never to compare the lists", "at": ["how_to_read"], "matches": "never subtract, average or rank" }
+  ]
+}

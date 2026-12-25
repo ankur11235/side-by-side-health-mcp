@@ -1,0 +1,15 @@
+{
+  "title": "Up at 5 AM, and the reading doesn't say which time zone it's in",
+  "rule": "India days",
+  "why": "The night is filed under the day before, so asking about Dec 20 finds no sleep at all.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "sleep", "arguments": { "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "watch", "type": "sleep", "from": "2026-12-19 22:30", "to": "2026-12-20 05:00", "asleep": 360, "awake": 30, "nap": false, "times": "bare" }
+  ],
+  "working": ["The connector is set to India time and already uses it for the clock times when a reading has no time zone of its own.", "05:00 in India is 23:30 the day before on the server. The person woke on Dec 20, so Dec 20 is the right day."],
+  "checks": [
+    { "what": "The night is listed", "at": ["nights"], "count": 1 },
+    { "what": "360 minutes, woke on Dec 20", "at": ["nights", { "source": "Apple Health · Apple Watch", "woke_on": "2026-12-20" }, "minutes_asleep"], "is": 360 }
+  ]
+}

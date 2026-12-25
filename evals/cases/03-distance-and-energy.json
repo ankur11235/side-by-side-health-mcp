@@ -1,0 +1,22 @@
+{
+  "title": "Distance and active energy in the right units",
+  "rule": "right number",
+  "why": "Google sends distance in millimetres. A slip in the conversion is wrong by ten or a thousand times.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["distance", "active_energy"], "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "fitbit", "type": "distance", "from": "2026-12-20 07:00", "to": "2026-12-20 07:30", "metres": 3100 },
+    { "source": "fitbit", "type": "distance", "from": "2026-12-20 19:00", "to": "2026-12-20 19:20", "metres": 2100 },
+    { "source": "watch", "type": "distance", "from": "2026-12-20 07:00", "to": "2026-12-20 07:30", "metres": 4900 },
+    { "source": "fitbit", "type": "energy", "from": "2026-12-20 07:00", "to": "2026-12-20 07:30", "kcal": 180.5 },
+    { "source": "watch", "type": "energy", "from": "2026-12-20 07:00", "to": "2026-12-20 07:30", "kcal": 210 }
+  ],
+  "working": ["Fitbit distance: 3,100 m + 2,100 m = 5,200 m = 5.2 km. Apple Watch: 4,900 m = 4.9 km.", "Energy: Fitbit 180.5 kcal, Apple Watch 210 kcal."],
+  "checks": [
+    { "what": "Fitbit 5.2 km", "at": ["distance", "days", "2026-12-20", "readings", "Fitbit · Charge 6", "value"], "is": 5.2 },
+    { "what": "Apple Watch 4.9 km", "at": ["distance", "days", "2026-12-20", "readings", "Apple Health · Apple Watch", "value"], "is": 4.9 },
+    { "what": "Distance is labelled km", "at": ["distance", "unit"], "is": "km" },
+    { "what": "Fitbit 180.5 kcal", "at": ["active_energy", "days", "2026-12-20", "readings", "Fitbit · Charge 6", "value"], "is": 180.5 },
+    { "what": "Apple Watch 210 kcal", "at": ["active_energy", "days", "2026-12-20", "readings", "Apple Health · Apple Watch", "value"], "is": 210 }
+  ]
+}

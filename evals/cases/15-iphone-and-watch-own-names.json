@@ -1,0 +1,19 @@
+{
+  "title": "iPhone, Apple Watch and Fitbit, each under its own name",
+  "rule": "steps counted twice",
+  "why": "Named devices can be kept apart, so nothing should be added up.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["steps"], "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "iphone", "type": "steps", "from": "2026-12-20 10:02", "to": "2026-12-20 10:18", "count": 1950 },
+    { "source": "watch", "type": "steps", "from": "2026-12-20 10:00", "to": "2026-12-20 10:20", "count": 2100 },
+    { "source": "fitbit", "type": "steps", "from": "2026-12-20 10:00", "to": "2026-12-20 10:20", "count": 2080 }
+  ],
+  "working": ["Three devices, three numbers: iPhone 1,950, Apple Watch 2,100, Fitbit 2,080.", "Wrong on purpose: 4,050 adds the iPhone to the watch; 6,130 adds all three."],
+  "checks": [
+    { "what": "Three separate columns", "at": ["steps", "sources"], "count": 3 },
+    { "what": "iPhone 1,950", "at": ["steps", "days", "2026-12-20", "readings", "Apple Health · iPhone", "value"], "is": 1950 },
+    { "what": "Apple Watch 2,100", "at": ["steps", "days", "2026-12-20", "readings", "Apple Health · Apple Watch", "value"], "is": 2100 },
+    { "what": "No iPhone plus watch (4,050), no grand total (6,130)", "nowhere": [4050, 6130, 4180, 4030] }
+  ]
+}

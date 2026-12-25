@@ -1,0 +1,21 @@
+{
+  "title": "A night's sleep and an afternoon nap on the same day",
+  "rule": "nights and naps",
+  "why": "Adding a nap into the night makes a short night look fine.",
+  "now": "2026-12-24 08:30",
+  "question": "How did I sleep on December 20?",
+  "ask": { "tool": "sleep", "arguments": { "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": "fitbit", "type": "sleep", "from": "2026-12-20 00:40", "to": "2026-12-20 06:10", "asleep": 300, "awake": 30, "stages": { "deep": 55, "light": 180, "rem": 65 }, "nap": false },
+    { "source": "fitbit", "type": "sleep", "from": "2026-12-20 14:00", "to": "2026-12-20 14:50", "asleep": 44, "awake": 6, "nap": true }
+  ],
+  "working": ["The night: 00:40 to 06:10 is 330 minutes in bed, 300 asleep and 30 awake. The nap: 50 minutes, 44 asleep.", "Deep 55 + light 180 + REM 65 = 300, which matches.", "Wrong on purpose: 344 is the night plus the nap."],
+  "checks": [
+    { "what": "Two separate entries", "at": ["nights"], "count": 2 },
+    { "what": "The night is 300 minutes asleep", "at": ["nights", { "source": "Fitbit · Charge 6", "nap": false }, "minutes_asleep"], "is": 300 },
+    { "what": "The nap is 44 minutes asleep and marked as a nap", "at": ["nights", { "source": "Fitbit · Charge 6", "nap": true }, "minutes_asleep"], "is": 44 },
+    { "what": "The night started at 00:40", "at": ["nights", { "source": "Fitbit · Charge 6", "nap": false }, "from"], "is": "2026-12-20 00:40" },
+    { "what": "REM is 65 minutes", "at": ["nights", { "source": "Fitbit · Charge 6", "nap": false }, "rem_minutes"], "is": 65 },
+    { "what": "Night plus nap (344) appears nowhere", "nowhere": [344] }
+  ]
+}

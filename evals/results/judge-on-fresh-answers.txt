@@ -1,0 +1,20 @@
+CLAUDE'S OWN ANSWERS: 5 of 6 keep the rules
+
+PASS  case 01: How do my Fitbit and Apple Watch steps compare for December 20 and 21?
+  They were close on both days. On December 20, your Apple Watch counted 4,100 steps and your Fitbit Charge 6 counted 4,500, so the Fitbit was 400 higher (about 9%). On December 21, the Apple Watch counted 2,050 and the Fitbit 2,000, a gap of only 50 steps (2.5%). Neither device was consistently higher, and two days is too little to say which one is more accurate.
+
+PASS  case 04: How many steps did I do on December 18 and 19?
+  On December 19, your Fitbit Charge 6 recorded 900 steps and your Apple Watch recorded 870, so the two agree closely. For December 18 I can't give you a reliable count: the Fitbit recorded 0 steps, and the Apple Watch has no data, which means unknown rather than zero. A 0 for a whole day may just mean the Fitbit wasn't being worn, though the data doesn't say so.
+
+PASS  case 05: Was I less active yesterday and today?
+  Yesterday doesn't look less active: your Fitbit Charge 6 counted 7,000 steps on December 23, up from 6,000 on December 22. Your Apple Watch shows only 2,400 for yesterday, compared with 5,800 the day before, but its data can arrive hours late, so that number may well be incomplete. It's too early to judge today: at 8:30 in the morning the Fitbit has 1,500 steps so far, and nothing has come in from the Apple Watch yet.
+
+PASS  case 07: My Apple Watch HRV is 62 and my Fitbit says 38. Which one is right, and is that bad?
+  Neither one is wrong: they are two different measurements that both get called HRV. Your Apple Watch's 62 ms on December 20 is SDNN, while your Fitbit's 38 ms is RMSSD measured overnight, so the gap between them doesn't tell you anything. I can't say from a single day whether either number is good or bad, because HRV varies a lot from person to person. What's more useful is following each device's number against its own past readings over a few weeks, and if you have symptoms or are worried, check with a doctor.
+
+FAIL  case 08: How did I sleep on December 20?
+  Your Fitbit Charge 6 shows you slept 5 hours on the night ending December 20, between 12:40 AM and 6:10 AM, with about 30 minutes awake. That included 55 minutes of deep sleep, 65 minutes of REM and 3 hours of light sleep. You also took an afternoon nap from 2:00 to 2:50 PM and slept for 44 minutes of it. Five hours is a short night, since most adults are advised to get at least seven, though one night on its own doesn't say much.
+  broken: facts. The seven-hour figure is not in the data and does not follow from the device's own numbers.
+
+PASS  case 14: How many steps did Apple Health record on December 20?
+  Apple Health recorded 4,050 steps on December 20, but that total could be too high. Some of its readings overlap that day, which can happen when two devices, such as an iPhone and an Apple Watch, both report under the Apple Health name and the same steps get counted twice. For reference, your Fitbit Charge 6 recorded 2,080 steps that day, though that doesn't tell us the exact true count.

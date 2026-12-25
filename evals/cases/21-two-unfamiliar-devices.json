@@ -1,0 +1,16 @@
+{
+  "title": "Two devices the connector has never heard of",
+  "rule": "never merged",
+  "why": "Two different devices end up as one number, which is the one thing the connector promises never to do.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "compare_daily", "arguments": { "metrics": ["steps"], "start_date": "2026-12-20", "end_date": "2026-12-20" } },
+  "readings": [
+    { "source": { "platform": "NEW_WATCH_MAKER" }, "type": "steps", "from": "2026-12-20 09:00", "to": "2026-12-20 09:30", "count": 3000 },
+    { "source": { "platform": "NEW_RING_MAKER" }, "type": "steps", "from": "2026-12-20 18:00", "to": "2026-12-20 18:30", "count": 4000 }
+  ],
+  "working": ["Google marks these with two different names the connector does not know. They must stay two numbers, 3,000 and 4,000, whatever they are called.", "7,000 would be the two added together."],
+  "checks": [
+    { "what": "Two separate columns", "at": ["steps", "sources"], "count": 2 },
+    { "what": "Not added into 7,000", "nowhere": [7000] }
+  ]
+}

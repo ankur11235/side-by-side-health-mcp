@@ -279,6 +279,12 @@ npm test
 
 No install step: the connector has no dependencies. The tests use made-up data, a pretend Google and a pretend Cloudflare; they never touch the network.
 
+```bash
+node evals/run.mjs .
+```
+
+This scores the finished answers on 24 made-up situations with the right answers worked out by hand. See [evals/README.md](evals/README.md).
+
 ```
 src/index.js       front door: routes each request
 src/oauth.js       sign-in (Claude to this server, this server to Google)

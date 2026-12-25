@@ -1,0 +1,23 @@
+{
+  "title": "Heart rate by the hour, in India's hours",
+  "rule": "India days",
+  "why": "An evening workout shown at 13:30 would make the whole chart nonsense.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "compare_heart_rate", "arguments": { "date": "2026-12-20" } },
+  "readings": [
+    { "source": "fitbit", "type": "heart_rate", "at": "2026-12-20 19:05", "bpm": 110, "times": "offset" },
+    { "source": "fitbit", "type": "heart_rate", "at": "2026-12-20 19:35", "bpm": 130, "times": "offset" },
+    { "source": "watch", "type": "heart_rate", "at": "2026-12-20 19:20", "bpm": 126, "times": "offset" },
+    { "source": "fitbit", "type": "heart_rate", "at": "2026-12-20 00:10", "bpm": 55, "times": "offset" }
+  ],
+  "working": ["19:00 hour: Fitbit (110 + 130) / 2 = 120, lowest 110, highest 130. Apple Watch 126.", "00:00 hour: Fitbit 55, Apple Watch unknown.", "Wrong on purpose: 122 is the average of all three 19:00 readings, 123 the average of 120 and 126."],
+  "checks": [
+    { "what": "19:00, Fitbit averages 120", "at": ["hours", "19:00", "readings", "Fitbit · Charge 6", "average_bpm"], "is": 120 },
+    { "what": "19:00, Fitbit's highest is 130", "at": ["hours", "19:00", "readings", "Fitbit · Charge 6", "max_bpm"], "is": 130 },
+    { "what": "19:00, Apple Watch is 126", "at": ["hours", "19:00", "readings", "Apple Health · Apple Watch", "average_bpm"], "is": 126 },
+    { "what": "00:00, Fitbit is 55", "at": ["hours", "00:00", "readings", "Fitbit · Charge 6", "average_bpm"], "is": 55 },
+    { "what": "00:00, Apple Watch is unknown, not 0", "rule": "missing is not zero", "at": ["hours", "00:00", "readings", "Apple Health · Apple Watch", "average_bpm"], "is": null },
+    { "what": "Just two hours have readings", "at": ["hours"], "count": 2 },
+    { "what": "No blend of the two devices (122 or 123)", "rule": "never merged", "nowhere": [122, 123] }
+  ]
+}

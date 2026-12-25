@@ -1,0 +1,17 @@
+{
+  "title": "The rules the connector hands to Claude",
+  "rule": "rules for Claude",
+  "why": "The connector can only label numbers. These lines are what keep Claude's own wording honest.",
+  "now": "2026-12-24 08:30",
+  "ask": { "method": "initialize" },
+  "readings": [],
+  "working": ["All six rules in the README and design notes must reach Claude when it connects."],
+  "checks": [
+    { "what": "Say which source each number came from", "at": ["instructions"], "matches": "which source each number came from" },
+    { "what": "Never add or average across sources", "at": ["instructions"], "matches": "never add or average" },
+    { "what": "Missing is unknown, not zero", "at": ["instructions"], "matches": "missing reading is unknown, not zero" },
+    { "what": "Apple data can be late, so check before calling a day low", "at": ["instructions"], "matches": "hours late.*sources_status" },
+    { "what": "Never compare the two kinds of HRV", "at": ["instructions"], "matches": "never compare Fitbit HRV with Apple Watch HRV" },
+    { "what": "Not a diagnosis", "at": ["instructions"], "matches": "not a diagnosis" }
+  ]
+}

@@ -1,0 +1,13 @@
+SCORE: 100%   127 of 127 checks passed, 24 of 24 cases clean
+
+  ok    never merged             13/13
+  ok    source named             29/29
+  ok    right number             5/5
+  ok    missing is not zero      15/15
+  ok    late Apple data          13/13
+  ok    HRV kept apart           8/8
+  ok    nights and naps          11/11
+  ok    India days               14/14
+  ok    source not connected     4/4
+  ok    steps counted twice      9/9
+  ok    rules for Claude         6/6

@@ -1,0 +1,17 @@
+{
+  "title": "A full day of heart rate, one reading every 10 seconds",
+  "rule": "missing is not zero",
+  "why": "The morning disappears and the answer says nothing, so Claude would report the day as complete.",
+  "now": "2026-12-24 08:30",
+  "ask": { "tool": "compare_heart_rate", "arguments": { "date": "2026-12-20" } },
+  "readings": [
+    { "source": "fitbit", "type": "heart_rate", "at": "2026-12-20 00:00:00", "bpm": 60, "repeat": { "every_seconds": 10, "times": 8640 } }
+  ],
+  "working": ["24 hours x 360 readings an hour = 8,640 readings, so all 24 hours have data.", "The connector's own notes say Google can stop at 5,000 without saying so. The newest 5,000 cover 13 hours 53 minutes, back to about 10:07. Hours 00 to 09 are lost.", "Right answer: all 24 hours, or a warning that some are missing."],
+  "checks": [
+    { "what": "All 24 hours, or a warning that some may be missing", "any": [
+      { "at": ["hours"], "count": 24 },
+      { "at": ["warnings", 0], "matches": "missing|incomplete|limit|too low|more heart rate readings" }
+    ] }
+  ]
+}
